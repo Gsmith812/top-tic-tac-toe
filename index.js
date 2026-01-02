@@ -43,18 +43,12 @@ const gameController = ((playerOneName = 'Player1', playerTwoName = 'Player2') =
     const player2 = { name: playerTwoName, marker: 'O'}
     //set current player
     let currentPlayer = player1;
-    console.log(currentPlayer);
 
     const switchPlayerTurn = () => {
         currentPlayer = currentPlayer === player1 ? player2 : player1;
     }
 
     const getCurrentPlayer = () => currentPlayer;
-
-    const printNewRound = () => {
-        gameBoard.printBoard()
-        console.log(`It's ${currentPlayer.name}'s turn.`)
-    }
 
     const checkWin = (mark) => {
         const winConditions = [
@@ -88,19 +82,16 @@ const gameController = ((playerOneName = 'Player1', playerTwoName = 'Player2') =
     const playRound = (cell) => {
         const addMark = gameBoard.addMarker(currentPlayer.marker, cell);
         if(checkWin(currentPlayer.marker)) {
-            console.log(`Congratulations! ${currentPlayer.name} has won!`);
             gameBoard.resetBoard();
             currentPlayer = player1;
             return;
         } else if(checkTie()) {
-            console.log(`It's a tie!`);
             gameBoard.resetBoard();
             currentPlayer = player1;
             return;
         }
         if(addMark === true) {
             switchPlayerTurn();
-            printNewRound();
         }
 
     }
@@ -108,7 +99,79 @@ const gameController = ((playerOneName = 'Player1', playerTwoName = 'Player2') =
     return {
         getCurrentPlayer,
         switchPlayerTurn,
-        printNewRound,
-        playRound
+        playRound,
+        checkWin,
+        checkTie
     }
+})();
+
+const displayController = (() => {
+    let gameStarted = false;
+    const gameDiv = document.querySelector('.game');
+    const gameTitle = document.createElement('h1');
+    const currentPlayerStatus = document.createElement('h2');
+    const boardDiv = document.createElement('div');
+    const winStatus = document.createElement('dialog');
+    const winMessage = document.createElement('h1');
+    const startBtn = document.createElement('button');
+
+    const currentPlayer = gameController.getCurrentPlayer();
+
+    gameDiv.appendChild(gameTitle);
+    gameDiv.appendChild(startBtn);
+    gameDiv.appendChild(winStatus);
+    winStatus.appendChild(winMessage);
+
+
+
+    currentPlayerStatus.classList.add('current-player');
+    boardDiv.classList.add('game-board');
+    startBtn.classList.add('start-btn');
+
+    gameTitle.textContent = 'Tic Tac Toe';
+    startBtn.textContent = 'Start Game'
+
+    const updateBoard = () => {
+        // Clear the game board div
+        boardDiv.textContent = '';
+
+        const board = gameBoard.getBoard();
+
+        currentPlayerStatus.textContent  = `It's ${currentPlayer.name}'s Turn`
+
+        // Create Board cell elements
+        board.forEach((cell, index) => {
+            const cellButton = document.createElement('button');
+
+            cellButton.classList.add('cell');
+            cellButton.dataset.index = index;
+            cellButton.textContent = `${cell}`
+            boardDiv.appendChild(cellButton);
+        })
+    }
+
+    // Event Listener to listen for clicks on the board
+    const handleBoardClick = (e) => {
+        const selectedCell = e.target.dataset.index;
+
+        //This covers if the place clicked is not an item of the array
+        if(!selectedCell) return;
+        
+        gameController.playRound(selectedCell);
+        updateBoard();
+    }
+
+    //Event listener to handle starting game
+    const handleStartBtn = (e) => {
+        gameStarted = true;
+        gameDiv.removeChild(startBtn);
+        gameDiv.appendChild(currentPlayerStatus);
+        gameDiv.appendChild(boardDiv);
+    }
+
+    boardDiv.addEventListener('click', handleBoardClick);
+    startBtn.addEventListener('click', handleStartBtn);
+
+    // Initial Render
+    updateBoard();
 })();
