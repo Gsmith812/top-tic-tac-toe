@@ -1,0 +1,44 @@
+.game {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+}
+
+.game > h1 {
+    font-size: 3rem;
+}
+
+.game-board {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-rows: 1fr 1fr 1fr;
+    gap: .5rem;
+    background-color: black;
+}
+
+.cell {
+    border: none;
+    height: 3rem;
+    width: 3rem;
+    background-color: white;
+    font-size: 40px;
+    font-weight: 800;
+}
+
+.cell:hover {
+    background-color: lightgray;
+}
+
+.start-btn {
+    border: none;
+    padding: 1rem;
+    font-size: 2rem;
+    border-radius: 1rem;
+    background-color: lightblue;
+    color: black;
+}
+
+.start-btn:hover {
+    opacity: .75;
+}
